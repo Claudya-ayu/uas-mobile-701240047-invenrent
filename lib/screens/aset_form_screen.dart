@@ -94,7 +94,7 @@ class _AsetFormScreenState extends State<AsetFormScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
-              value: _kondisi,
+              initialValue: _kondisi,
               decoration: const InputDecoration(
                 labelText: 'Kondisi',
                 border: OutlineInputBorder(),
