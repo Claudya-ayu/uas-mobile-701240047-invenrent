@@ -3,24 +3,23 @@ import 'package:provider/provider.dart';
 
 import 'providers/aset_provider.dart';
 import 'providers/sewa_provider.dart';
-import 'screens/aset_list_screen.dart'; 
-// Nanti kalau HomeScreen sudah dibuat, import di atas diganti jadi:
-// import 'screens/home_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AsetProvider()),
-        ChangeNotifierProvider(create: (_) => SewaProvider()),
+        ChangeNotifierProvider(create: (_) => AsetProvider()..loadAset()),
+        ChangeNotifierProvider(create: (_) => SewaProvider()..loadSewa()),
       ],
-      child: const MyApp(),
+      child: const InvenRentApp(),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class InvenRentApp extends StatelessWidget {
+  const InvenRentApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +27,10 @@ class MyApp extends StatelessWidget {
       title: 'InvenRent',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
+        colorSchemeSeed: Colors.teal,
       ),
-      // Sementara kita arahkan langsung ke AsetListScreen
-      // Karena HomeScreen belum dibuat
-      home: const AsetListScreen(), 
+      home: const HomeScreen(),
     );
   }
 }
