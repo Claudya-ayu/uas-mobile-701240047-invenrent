@@ -35,25 +35,39 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final jumlahAktif = context
+        .watch<SewaProvider>()
+        .items
+        .where((s) => s.masihDipinjam)
+        .length;
+
     return Scaffold(
       body: IndexedStack(index: _index, children: _halaman),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             selectedIcon: Icon(Icons.dashboard),
             label: 'Beranda',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.inventory_2_outlined),
             selectedIcon: Icon(Icons.inventory_2),
             label: 'Aset',
           ),
           NavigationDestination(
-            icon: Icon(Icons.swap_horiz_outlined),
-            selectedIcon: Icon(Icons.swap_horiz),
+            icon: Badge(
+              isLabelVisible: jumlahAktif > 0,
+              label: Text('$jumlahAktif'),
+              child: const Icon(Icons.swap_horiz_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: jumlahAktif > 0,
+              label: Text('$jumlahAktif'),
+              child: const Icon(Icons.swap_horiz),
+            ),
             label: 'Sewa',
           ),
         ],

@@ -5,6 +5,8 @@ import '../services/database_service.dart';
 
 enum LoadState { loading, ready, error }
 
+enum SortMode { namaAsc, namaDesc, tersediaDesc }
+
 class AsetProvider extends ChangeNotifier {
   final DatabaseService _db = DatabaseService.instance;
 
@@ -13,23 +15,33 @@ class AsetProvider extends ChangeNotifier {
   String errorMessage = '';
   String query = '';
   String? filterKondisi;
+  SortMode sortMode = SortMode.namaAsc;
 
   List<Aset> get items => _items;
 
-  // daftar setelah dipengaruhi pencarian dan filter
   List<Aset> get filtered {
-    return _items.where((a) {
+    final hasil = _items.where((a) {
       final cocokNama = a.nama.toLowerCase().contains(query.toLowerCase());
       final cocokKondisi = filterKondisi == null || a.kondisi == filterKondisi;
       return cocokNama && cocokKondisi;
     }).toList();
+
+    switch (sortMode) {
+      case SortMode.namaAsc:
+        hasil.sort((a, b) => a.nama.toLowerCase().compareTo(b.nama.toLowerCase()));
+      case SortMode.namaDesc:
+        hasil.sort((a, b) => b.nama.toLowerCase().compareTo(a.nama.toLowerCase()));
+      case SortMode.tersediaDesc:
+        hasil.sort((a, b) => b.tersedia.compareTo(a.tersedia));
+    }
+    return hasil;
   }
 
-  // angka ringkasan untuk Beranda
   int get totalJenis => _items.length;
   int get totalUnit => _items.fold(0, (sum, a) => sum + a.total);
   int get totalDipinjam => _items.fold(0, (sum, a) => sum + a.dipinjam);
   int get totalTersedia => totalUnit - totalDipinjam;
+
   int jumlahKondisi(String kondisi) =>
       _items.where((a) => a.kondisi == kondisi).length;
 
@@ -55,6 +67,11 @@ class AsetProvider extends ChangeNotifier {
 
   void setFilter(String? kondisi) {
     filterKondisi = kondisi;
+    notifyListeners();
+  }
+
+  void setSort(SortMode mode) {
+    sortMode = mode;
     notifyListeners();
   }
 

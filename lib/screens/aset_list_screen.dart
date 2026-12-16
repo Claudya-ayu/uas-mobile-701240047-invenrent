@@ -15,7 +15,31 @@ class AsetListScreen extends StatelessWidget {
     final p = context.watch<AsetProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Aset')),
+      appBar: AppBar(
+        title: const Text('Daftar Aset'),
+        actions: [
+          PopupMenuButton<SortMode>(
+            icon: const Icon(Icons.sort),
+            tooltip: 'Urutkan',
+            initialValue: p.sortMode,
+            onSelected: p.setSort,
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: SortMode.namaAsc,
+                child: Text('Nama A–Z'),
+              ),
+              PopupMenuItem(
+                value: SortMode.namaDesc,
+                child: Text('Nama Z–A'),
+              ),
+              PopupMenuItem(
+                value: SortMode.tersediaDesc,
+                child: Text('Stok tersedia terbanyak'),
+              ),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.push(
           context,
@@ -91,9 +115,12 @@ class AsetListScreen extends StatelessWidget {
           child: ListTile(
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            leading: CircleAvatar(
-              backgroundColor: warna.withValues(alpha: 0.15),
-              child: Icon(Icons.inventory_2, color: warna),
+            leading: Hero(
+              tag: 'aset-${a.id}',
+              child: CircleAvatar(
+                backgroundColor: warna.withValues(alpha: 0.15),
+                child: Icon(Icons.inventory_2, color: warna),
+              ),
             ),
             title: Text(
               a.nama,
