@@ -6,7 +6,12 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: CircularProgressIndicator());
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(24),
+        child: CircularProgressIndicator(),
+      ),
+    );
   }
 }
 
@@ -22,9 +27,17 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey),
+            Icon(
+              Icons.inventory_2_outlined,
+              size: 64,
+              color: Colors.grey[400],
+            ),
             const SizedBox(height: 12),
-            Text(pesan, textAlign: TextAlign.center),
+            Text(
+              pesan,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[700]),
+            ),
           ],
         ),
       ),
@@ -49,7 +62,11 @@ class ErrorView extends StatelessWidget {
             const SizedBox(height: 12),
             Text('Terjadi kesalahan: $pesan', textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            FilledButton(onPressed: onRetry, child: const Text('Coba lagi')),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Coba lagi'),
+            ),
           ],
         ),
       ),
@@ -68,7 +85,6 @@ Color warnaKondisi(String kondisi) {
   }
 }
 
-// ubah '2026-12-14' menjadi '14/12/2026'
 String formatTanggal(String iso) {
   return DateFormat('dd/MM/yyyy').format(DateTime.parse(iso));
 }

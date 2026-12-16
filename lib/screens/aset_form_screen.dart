@@ -25,11 +25,10 @@ class _AsetFormScreenState extends State<AsetFormScreen> {
   @override
   void initState() {
     super.initState();
-    final a = widget.aset;
-    _nama = TextEditingController(text: a?.nama ?? '');
-    _total = TextEditingController(text: a?.total.toString() ?? '');
-    _ket = TextEditingController(text: a?.keterangan ?? '');
-    _kondisi = a?.kondisi ?? Aset.kondisiList.first;
+    _nama = TextEditingController(text: widget.aset?.nama ?? '');
+    _total = TextEditingController(text: widget.aset?.total.toString() ?? '');
+    _ket = TextEditingController(text: widget.aset?.keterangan ?? '');
+    _kondisi = widget.aset?.kondisi ?? Aset.kondisiList.first;
   }
 
   @override
@@ -44,98 +43,93 @@ class _AsetFormScreenState extends State<AsetFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _menyimpan = true);
 
-    final provider = context.read<AsetProvider>();
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final data = Aset(
+    final p = context.read<AsetProvider>();
+    final aset = Aset(
       id: widget.aset?.id,
       nama: _nama.text.trim(),
       kondisi: _kondisi,
       total: int.parse(_total.text.trim()),
-      keterangan: _ket.text.trim(),
+      keterangan: _ket.text.trim().isEmpty ? '-' : _ket.text.trim(),
     );
-
-    try {
-      if (_modeUbah) {
-        await provider.ubah(data);
-      } else {
-        await provider.tambah(data);
-      }
-      navigator.pop();
-      messenger.showSnackBar(SnackBar(
-        content: Text(_modeUbah ? 'Aset berhasil diperbarui' : 'Aset berhasil ditambahkan'),
-      ));
-    } catch (e) {
-      setState(() => _menyimpan = false);
-      messenger.showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
+    if (_modeUbah) {
+      await p.ubah(aset);
+    } else {
+      await p.tambah(aset);
     }
+    if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_modeUbah ? 'Ubah Aset' : 'Tambah Aset')),
+      appBar: AppBar(
+        title: Text(_modeUbah ? 'Ubah Aset' : 'Tambah Aset'),
+      ),
       body: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
             TextFormField(
               controller: _nama,
               decoration: const InputDecoration(
-                labelText: 'Nama aset',
-                border: OutlineInputBorder(),
+                labelText: 'Nama Aset',
+                prefixIcon: Icon(Icons.inventory_2_outlined),
               ),
               validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'Nama aset wajib diisi';
-                if (v.trim().length < 3) return 'Nama minimal 3 huruf';
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _kondisi,
-              decoration: const InputDecoration(
-                labelText: 'Kondisi',
-                border: OutlineInputBorder(),
-              ),
-              items: Aset.kondisiList
-                  .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                  .toList(),
-              onChanged: (v) => setState(() => _kondisi = v ?? _kondisi),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _total,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Jumlah total (unit)',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) {
-                final angka = int.tryParse((v ?? '').trim());
-                if (angka == null) return 'Isi dengan angka';
-                if (angka < 1) return 'Jumlah minimal 1';
-                final dipinjam = widget.aset?.dipinjam ?? 0;
-                if (angka < dipinjam) {
-                  return 'Tidak boleh kurang dari yang sedang disewa ($dipinjam)';
+                if (v == null || v.trim().isEmpty) {
+                  return 'Nama aset wajib diisi';
                 }
                 return null;
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _kondisi,
+              decoration: const InputDecoration(
+                labelText: 'Kondisi',
+                prefixIcon: Icon(Icons.tune),
+              ),
+              items: Aset.kondisiList
+                  .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                  .toList(),
+              onChanged: (v) => setState(() => _kondisi = v!),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _total,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Total Unit',
+                prefixIcon: Icon(Icons.numbers),
+              ),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return 'Total wajib diisi';
+                final n = int.tryParse(v.trim());
+                if (n == null) return 'Harus berupa angka';
+                if (n < 1) return 'Minimal 1 unit';
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
             TextFormField(
               controller: _ket,
-              maxLines: 2,
               decoration: const InputDecoration(
                 labelText: 'Keterangan (opsional)',
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.notes),
               ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _menyimpan ? null : _simpan,
-              icon: const Icon(Icons.save),
+              icon: _menyimpan
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.save),
               label: Text(_menyimpan ? 'Menyimpan...' : 'Simpan'),
             ),
           ],

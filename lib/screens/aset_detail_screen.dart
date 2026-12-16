@@ -12,111 +12,186 @@ class AsetDetailScreen extends StatelessWidget {
   final Aset aset;
   const AsetDetailScreen({super.key, required this.aset});
 
-  Future<void> _hapus(BuildContext context, Aset a) async {
-    final asetProvider = context.read<AsetProvider>();
-    final sewaProvider = context.read<SewaProvider>();
-    final navigator = Navigator.of(context);
+  Future<void> _konfirmasiHapus(BuildContext context) async {
+    final asetProv = context.read<AsetProvider>();
+    final sewaProv = context.read<SewaProvider>();
 
-    // dialog konfirmasi sebelum hapus (wajib di instruksi)
-    final ya = await showDialog<bool>(
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Hapus aset?'),
-        content: Text('Aset ${a.nama} beserta riwayat sewanya akan dihapus permanen.'),
+      builder: (_) => AlertDialog(
+        title: const Text('Hapus Aset?'),
+        content: Text(
+          'Aset "${aset.nama}" akan dihapus beserta seluruh riwayat sewanya. '
+          'Tindakan ini tidak dapat dibatalkan.',
+        ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Hapus'),
           ),
         ],
       ),
     );
-
-    if (ya == true) {
-      await asetProvider.hapus(a.id!);
-      await sewaProvider.loadSewa(showLoading: false);
-      navigator.pop();
-    }
+    if (ok != true) return;
+    await asetProv.hapus(aset.id!);
+    await sewaProv.loadSewa(showLoading: false);
+    if (context.mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    // ambil data terbaru dari provider (supaya ikut berubah setelah diedit)
-    final a = context
-        .watch<AsetProvider>()
-        .items
-        .firstWhere((x) => x.id == aset.id, orElse: () => aset);
-    final bisaDisewa = a.tersedia > 0 && a.kondisi != 'Tidak Baik';
-
+    final warna = warnaKondisi(aset.kondisi);
     return Scaffold(
-      appBar: AppBar(title: const Text('Detail Aset')),
+      appBar: AppBar(title: Text(aset.nama)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(a.nama, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 12),
           Card(
-            child: Column(
-              children: [
-                _baris('Kondisi', a.kondisi, warna: warnaKondisi(a.kondisi)),
-                _baris('Jumlah total', '${a.total} unit'),
-                _baris('Sedang disewa', '${a.dipinjam} unit'),
-                _baris('Tersedia', '${a.tersedia} unit'),
-                _baris('Keterangan', a.keterangan.isEmpty ? '-' : a.keterangan),
-              ],
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: warna.withValues(alpha: 0.15),
+                        child: Icon(Icons.inventory_2, color: warna, size: 28),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              aset.nama,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              aset.kondisi,
+                              style: TextStyle(
+                                color: warna,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 32),
+                  _InfoRow(label: 'Total unit', value: '${aset.total}'),
+                  _InfoRow(
+                    label: 'Sedang dipinjam',
+                    value: '${aset.dipinjam}',
+                  ),
+                  _InfoRow(
+                    label: 'Tersedia',
+                    value: '${aset.tersedia}',
+                    tebal: true,
+                  ),
+                  _InfoRow(label: 'Keterangan', value: aset.keterangan),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: bisaDisewa
-                ? () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => SewaFormScreen(aset: a)),
-                    )
-                : null,
-            icon: const Icon(Icons.shopping_bag_outlined),
-            label: const Text('Sewakan'),
-          ),
-          if (!bisaDisewa)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Text(
-                'Aset tidak bisa disewakan (stok habis atau kondisi Tidak Baik).',
-                style: TextStyle(color: Colors.grey),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AsetFormScreen(aset: aset),
+                    ),
+                  ),
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Edit'),
+                ),
               ),
-            ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => AsetFormScreen(aset: a)),
-            ),
-            icon: const Icon(Icons.edit),
-            label: const Text('Ubah'),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _konfirmasiHapus(context),
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Hapus'),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: () => _hapus(context, a),
-            style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-            icon: const Icon(Icons.delete),
-            label: const Text('Hapus'),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: aset.tersedia > 0
+                ? () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => SewaFormScreen(aset: aset),
+                      ),
+                    );
+                    if (context.mounted) {
+                      await context
+                          .read<AsetProvider>()
+                          .loadAset(showLoading: false);
+                    }
+                  }
+                : null,
+            icon: const Icon(Icons.outbound),
+            label: Text(
+              aset.tersedia > 0
+                  ? 'Sewakan (${aset.tersedia} tersedia)'
+                  : 'Stok habis',
+            ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _baris(String label, String nilai, {Color? warna}) {
-    return ListTile(
-      dense: true,
-      title: Text(label),
-      trailing: Text(
-        nilai,
-        style: TextStyle(fontWeight: FontWeight.bold, color: warna),
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool tebal;
+
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    this.tebal = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 140,
+            child: Text(label, style: TextStyle(color: Colors.grey[600])),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontWeight: tebal ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

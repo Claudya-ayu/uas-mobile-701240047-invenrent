@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/aset_provider.dart';
+import '../providers/sewa_provider.dart';
 import 'aset_list_screen.dart';
 import 'dashboard_screen.dart';
 import 'sewa_list_screen.dart';
@@ -14,11 +17,21 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
-  final List<Widget> _halaman = const [
+  final _halaman = const [
     DashboardScreen(),
     AsetListScreen(),
     SewaListScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AsetProvider>().loadAset();
+      context.read<SewaProvider>().loadSewa();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Aset',
           ),
           NavigationDestination(
-            icon: Icon(Icons.swap_horiz),
+            icon: Icon(Icons.swap_horiz_outlined),
             selectedIcon: Icon(Icons.swap_horiz),
             label: 'Sewa',
           ),

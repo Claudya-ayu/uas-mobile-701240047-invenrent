@@ -33,7 +33,6 @@ class AsetListScreen extends StatelessWidget {
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
                 hintText: 'Cari nama aset...',
-                border: OutlineInputBorder(),
               ),
             ),
           ),
@@ -78,23 +77,61 @@ class AsetListScreen extends StatelessWidget {
     }
     final data = p.filtered;
     if (data.isEmpty) {
-      return const EmptyView(pesan: 'Aset tidak ditemukan.\nTambahkan aset baru dengan tombol +.');
+      return const EmptyView(
+        pesan: 'Aset tidak ditemukan.\nTambahkan aset baru dengan tombol +.',
+      );
     }
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 88),
       itemCount: data.length,
       itemBuilder: (context, i) {
         final a = data[i];
+        final warna = warnaKondisi(a.kondisi);
         return Card(
           child: ListTile(
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             leading: CircleAvatar(
-              backgroundColor: warnaKondisi(a.kondisi),
-              child: const Icon(Icons.inventory_2, color: Colors.white),
+              backgroundColor: warna.withValues(alpha: 0.15),
+              child: Icon(Icons.inventory_2, color: warna),
             ),
-            title: Text(a.nama),
-            subtitle: Text('Tersedia ${a.tersedia} dari ${a.total} unit  |  ${a.kondisi}'),
+            title: Text(
+              a.nama,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: warna.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      a.kondisi,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: warna,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    'Tersedia ${a.tersedia}/${a.total} unit',
+                    style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                  ),
+                ],
+              ),
+            ),
             trailing: const Icon(Icons.chevron_right),
-            // mengirim data aset ke halaman detail
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => AsetDetailScreen(aset: a)),

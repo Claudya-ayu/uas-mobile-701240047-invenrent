@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../models/sewa.dart';
 import '../providers/aset_provider.dart';
 import '../providers/sewa_provider.dart';
 import '../widgets/common.dart';
@@ -9,77 +8,132 @@ import '../widgets/common.dart';
 class SewaListScreen extends StatelessWidget {
   const SewaListScreen({super.key});
 
-  Future<void> _kembalikan(BuildContext context, Sewa s) async {
-    final sewaProvider = context.read<SewaProvider>();
-    final asetProvider = context.read<AsetProvider>();
+  Future<void> _konfirmasiKembali(
+    BuildContext context,
+    int id,
+    String nama,
+  ) async {
+    final sewaProv = context.read<SewaProvider>();
+    final asetProv = context.read<AsetProvider>();
 
-    final ya = await showDialog<bool>(
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Kembalikan barang?'),
-        content: Text('${s.jumlah} unit ${s.namaAset} dari ${s.penyewa} ditandai sudah kembali.'),
+      builder: (_) => AlertDialog(
+        title: const Text('Kembalikan Barang?'),
+        content: Text('Tandai "$nama" sebagai sudah dikembalikan hari ini?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(context, false),
             child: const Text('Batal'),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Ya, kembalikan'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Kembalikan'),
           ),
         ],
       ),
     );
-
-    if (ya == true) {
-      await sewaProvider.kembalikan(s.id!);
-      await asetProvider.loadAset(showLoading: false);
-    }
+    if (ok != true) return;
+    await sewaProv.kembalikan(id);
+    await asetProv.loadAset(showLoading: false);
   }
 
   @override
   Widget build(BuildContext context) {
     final p = context.watch<SewaProvider>();
-
-    Widget isi;
-    if (p.state == LoadState.loading) {
-      isi = const LoadingView();
-    } else if (p.state == LoadState.error) {
-      isi = ErrorView(pesan: p.errorMessage, onRetry: () => p.loadSewa());
-    } else if (p.items.isEmpty) {
-      isi = const EmptyView(
-        pesan: 'Belum ada penyewaan.\nBuka detail aset lalu tekan Sewakan.',
-      );
-    } else {
-      isi = ListView.builder(
-        padding: const EdgeInsets.all(12),
-        itemCount: p.items.length,
-        itemBuilder: (context, i) {
-          final s = p.items[i];
-          return Card(
-            child: ListTile(
-              title: Text('${s.namaAset} (${s.jumlah} unit)'),
-              subtitle: Text(
-                'Penyewa: ${s.penyewa}\n'
-                'Sewa: ${formatTanggal(s.tglSewa)}'
-                '${s.tglKembali != null ? '  |  Kembali: ${formatTanggal(s.tglKembali!)}' : ''}',
-              ),
-              isThreeLine: true,
-              trailing: s.masihDipinjam
-                  ? TextButton(
-                      onPressed: () => _kembalikan(context, s),
-                      child: const Text('Kembalikan'),
-                    )
-                  : const Chip(label: Text('Selesai')),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Daftar Sewa')),
+      body: Builder(
+        builder: (_) {
+          if (p.state == LoadState.loading) return const LoadingView();
+          if (p.state == LoadState.error) {
+            return ErrorView(pesan: p.errorMessage, onRetry: () => p.loadSewa());
+          }
+          if (p.items.isEmpty) {
+            return const EmptyView(
+              pesan:
+                  'Belum ada riwayat sewa.\nSewakan aset dari halaman Detail Aset.',
+            );
+          }
+          return RefreshIndicator(
+            onRefresh: () => p.loadSewa(),
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+              itemCount: p.items.length,
+              itemBuilder: (context, i) {
+                final s = p.items[i];
+                final aktif = s.masihDipinjam;
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                s.namaAset,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: (aktif ? Colors.orange : Colors.green)
+                                    .withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                s.status,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: aktif
+                                      ? Colors.orange[800]
+                                      : Colors.green[800],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text('Penyewa: ${s.penyewa}'),
+                        Text('Jumlah: ${s.jumlah} unit'),
+                        Text('Tanggal sewa: ${formatTanggal(s.tglSewa)}'),
+                        if (s.tglKembali != null)
+                          Text(
+                            'Tanggal kembali: ${formatTanggal(s.tglKembali!)}',
+                          ),
+                        if (aktif) ...[
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: FilledButton.tonalIcon(
+                              onPressed: () => _konfirmasiKembali(
+                                context,
+                                s.id!,
+                                s.namaAset,
+                              ),
+                              icon: const Icon(Icons.assignment_turned_in),
+                              label: const Text('Kembalikan'),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           );
         },
-      );
-    }
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat Penyewaan')),
-      body: isi,
+      ),
     );
   }
 }
