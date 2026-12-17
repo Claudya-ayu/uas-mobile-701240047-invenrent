@@ -22,7 +22,8 @@ class SewaProvider extends ChangeNotifier {
       final q = query.toLowerCase();
       final cocokQuery = q.isEmpty ||
           s.namaAset.toLowerCase().contains(q) ||
-          s.penyewa.toLowerCase().contains(q);
+          s.penyewa.toLowerCase().contains(q) ||
+          s.asal.toLowerCase().contains(q);
       final cocokFilter = switch (filter) {
         FilterSewa.semua => true,
         FilterSewa.aktif => s.masihDipinjam,
