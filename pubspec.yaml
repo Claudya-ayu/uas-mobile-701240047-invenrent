@@ -27,4 +27,10 @@ flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
   image_path: "icon.png"
-  min_sdk_android: 21
+  min_sdk_android: 21 
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - icon.png

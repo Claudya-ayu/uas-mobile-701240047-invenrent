@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'providers/aset_provider.dart';
 import 'providers/sewa_provider.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
   runApp(
@@ -88,7 +88,7 @@ class MyApp extends StatelessWidget {
           side: const BorderSide(color: Color(0xFFDDE3EA)),
         ),
       ),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }

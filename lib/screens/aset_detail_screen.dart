@@ -59,10 +59,17 @@ class AsetDetailScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 26,
-                        backgroundColor: warna.withValues(alpha: 0.15),
-                        child: Icon(Icons.inventory_2, color: warna, size: 28),
+                      Hero(
+                        tag: 'aset-${aset.id}',
+                        child: CircleAvatar(
+                          radius: 26,
+                          backgroundColor: warna.withValues(alpha: 0.15),
+                          child: Icon(
+                            Icons.inventory_2,
+                            color: warna,
+                            size: 28,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(

@@ -28,9 +28,11 @@ class AsetProvider extends ChangeNotifier {
 
     switch (sortMode) {
       case SortMode.namaAsc:
-        hasil.sort((a, b) => a.nama.toLowerCase().compareTo(b.nama.toLowerCase()));
+        hasil.sort((a, b) =>
+            a.nama.toLowerCase().compareTo(b.nama.toLowerCase()));
       case SortMode.namaDesc:
-        hasil.sort((a, b) => b.nama.toLowerCase().compareTo(a.nama.toLowerCase()));
+        hasil.sort((a, b) =>
+            b.nama.toLowerCase().compareTo(a.nama.toLowerCase()));
       case SortMode.tersediaDesc:
         hasil.sort((a, b) => b.tersedia.compareTo(a.tersedia));
     }
