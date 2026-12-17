@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../models/aset.dart';
 import '../providers/aset_provider.dart';
 import '../providers/sewa_provider.dart';
-import '../widgets/common.dart';
 import 'aset_form_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -15,7 +13,6 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final ap = context.watch<AsetProvider>();
     final sp = context.watch<SewaProvider>();
-    final hariIni = DateFormat('dd MMMM yyyy').format(DateTime.now());
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FB),
@@ -31,10 +28,10 @@ class DashboardScreen extends StatelessWidget {
               // ---------- HEADER ----------
               Row(
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     radius: 24,
-                    backgroundColor: const Color(0xFFDCE9F9),
-                    child: const Icon(
+                    backgroundColor: Color(0xFFDCE9F9),
+                    child: Icon(
                       Icons.person,
                       color: Color(0xFF1E88E5),
                       size: 28,
@@ -89,51 +86,41 @@ class DashboardScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               // ---------- SEARCH BAR ----------
-              GestureDetector(
-                onTap: () {
-                  // Pindah ke tab Aset dengan indeks 1
-                  final homeState = context.findAncestorStateOfType<State>();
-                  if (homeState != null) {
-                    // Cara aman: pakai callback via Navigator / DefaultTabController
-                    // Kita gunakan pendekatan sederhana: push halaman daftar aset
-                  }
-                },
-                child: Hero(
-                  tag: 'search-bar',
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFDDE3EA)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
+              Hero(
+                tag: 'search-bar',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFDDE3EA)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.search,
+                        color: Color(0xFF6B7A8F),
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Cari barang inventaris...',
+                        style: TextStyle(
+                          color: Colors.grey[500],
+                          fontSize: 14,
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.search,
-                          color: Color(0xFF6B7A8F),
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          'Cari barang inventaris...',
-                          style: TextStyle(
-                            color: Colors.grey[500],
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -232,7 +219,9 @@ class DashboardScreen extends StatelessWidget {
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Buka tab Sewa untuk melihat transaksi'),
+                          content: Text(
+                            'Buka tab Transaksi untuk melihat sewa',
+                          ),
                         ),
                       );
                     },

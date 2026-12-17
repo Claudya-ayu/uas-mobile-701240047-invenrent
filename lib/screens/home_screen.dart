@@ -140,11 +140,11 @@ class _ProfilTab extends StatelessWidget {
               ),
             ),
           ),
-          Card(
+          const Card(
             child: ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: const Text('Tentang Aplikasi'),
-              subtitle: const Text(
+              leading: Icon(Icons.info_outline),
+              title: Text('Tentang Aplikasi'),
+              subtitle: Text(
                 'Sistem inventaris & penyewaan barang organisasi berbasis Flutter + SQLite.',
               ),
             ),
