@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/aset.dart';
+import '../models/sewa.dart';
 import '../providers/aset_provider.dart';
 import '../providers/sewa_provider.dart';
 import '../widgets/common.dart';
@@ -46,6 +47,12 @@ class AsetDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warna = warnaKondisi(aset.kondisi);
+    final riwayat = context
+        .watch<SewaProvider>()
+        .items
+        .where((s) => s.asetId == aset.id)
+        .toList();
+
     return Scaffold(
       appBar: AppBar(title: Text(aset.nama)),
       body: ListView(
@@ -162,7 +169,73 @@ class AsetDetailScreen extends StatelessWidget {
                   : 'Stok habis',
             ),
           ),
+          const SizedBox(height: 24),
+          Text(
+            'Riwayat Sewa Aset Ini',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 8),
+          if (riwayat.isEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(Icons.history, color: Colors.grey[400]),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Belum pernah disewakan.',
+                        style: TextStyle(color: Colors.grey[600]),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            for (final s in riwayat) _TileRiwayat(sewa: s),
         ],
+      ),
+    );
+  }
+}
+
+class _TileRiwayat extends StatelessWidget {
+  final Sewa sewa;
+  const _TileRiwayat({required this.sewa});
+
+  @override
+  Widget build(BuildContext context) {
+    final aktif = sewa.masihDipinjam;
+    return Card(
+      child: ListTile(
+        leading: Icon(
+          aktif ? Icons.outbound : Icons.assignment_turned_in,
+          color: aktif ? Colors.orange : Colors.green,
+        ),
+        title: Text(sewa.penyewa),
+        subtitle: Text(
+          '${sewa.jumlah} unit • ${formatTanggal(sewa.tglSewa)}'
+          '${sewa.tglKembali != null ? ' → ${formatTanggal(sewa.tglKembali!)}' : ''}',
+        ),
+        trailing: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(
+            color: (aktif ? Colors.orange : Colors.green).withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            sewa.status,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: aktif ? Colors.orange[800] : Colors.green[800],
+            ),
+          ),
+        ),
       ),
     );
   }
