@@ -49,7 +49,6 @@ const List<List<Object>> _dataAwal = [
   ['Baskom', _b, 1, '-'],
   ['Alat Pres Minuman', _t, 1, 'Rusak'],
   ['Gordon Ketum dan Bawas', _b, 2, '-'],
-  ['meja lipat', _b, 2, '-'],
 ];
 
 class DatabaseService {
@@ -67,9 +66,10 @@ class DatabaseService {
     final path = join(await getDatabasesPath(), 'invenrent.db');
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: _buatTabel,
+      onUpgrade: _upgradeTabel,
     );
   }
 
@@ -87,13 +87,16 @@ class DatabaseService {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         aset_id INTEGER NOT NULL,
         penyewa TEXT NOT NULL,
+        asal TEXT,
+        kontak TEXT,
         jumlah INTEGER NOT NULL,
         tgl_sewa TEXT NOT NULL,
+        tgl_rencana_kembali TEXT,
         tgl_kembali TEXT,
+        keperluan TEXT,
         status TEXT NOT NULL,
         FOREIGN KEY (aset_id) REFERENCES aset(id) ON DELETE CASCADE
       )''');
-
     final batch = db.batch();
     for (final d in _dataAwal) {
       batch.insert('aset', {
@@ -106,8 +109,20 @@ class DatabaseService {
     await batch.commit(noResult: true);
   }
 
-  // ---------- ASET ----------
+  Future<void> _upgradeTabel(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE sewa ADD COLUMN asal TEXT');
+      await db.execute('ALTER TABLE sewa ADD COLUMN kontak TEXT');
+      await db.execute('ALTER TABLE sewa ADD COLUMN tgl_rencana_kembali TEXT');
+      await db.execute('ALTER TABLE sewa ADD COLUMN keperluan TEXT');
+    }
+  }
 
+  // ---------- ASET ----------
   Future<List<Aset>> getAset() async {
     final db = await database;
     final rows = await db.rawQuery('''
@@ -135,7 +150,6 @@ class DatabaseService {
   }
 
   // ---------- SEWA ----------
-
   Future<List<Sewa>> getSewa() async {
     final db = await database;
     final rows = await db.rawQuery('''

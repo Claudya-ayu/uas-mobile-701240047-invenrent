@@ -517,7 +517,9 @@ class _AktivitasCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Penyewa: ${sewa.penyewa} • ${sewa.jumlah} unit',
+              
+                  'Penyewa: ${sewa.penyewa} • ${sewa.jumlah} unit'
+                  '${sewa.asal != '-' ? ' • ${sewa.asal}' : ''}',
                   style: TextStyle(
                     fontSize: 11,
                     color: Colors.grey[600],

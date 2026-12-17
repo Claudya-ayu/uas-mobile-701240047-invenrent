@@ -18,31 +18,48 @@ class SewaFormScreen extends StatefulWidget {
 class _SewaFormScreenState extends State<SewaFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _penyewa = TextEditingController();
+  final _asal = TextEditingController();
+  final _kontak = TextEditingController();
   final _jumlah = TextEditingController();
-  late DateTime _tanggal;
+  final _keperluan = TextEditingController();
+  late DateTime _tanggalSewa;
+  DateTime? _tanggalRencana;
   bool _menyimpan = false;
 
   @override
   void initState() {
     super.initState();
-    _tanggal = DateTime.now();
+    _tanggalSewa = DateTime.now();
   }
 
   @override
   void dispose() {
     _penyewa.dispose();
+    _asal.dispose();
+    _kontak.dispose();
     _jumlah.dispose();
+    _keperluan.dispose();
     super.dispose();
   }
 
-  Future<void> _pilihTanggal() async {
+  Future<void> _pilihTanggalSewa() async {
     final hasil = await showDatePicker(
       context: context,
-      initialDate: _tanggal,
+      initialDate: _tanggalSewa,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
     );
-    if (hasil != null) setState(() => _tanggal = hasil);
+    if (hasil != null) setState(() => _tanggalSewa = hasil);
+  }
+
+  Future<void> _pilihTanggalRencana() async {
+    final hasil = await showDatePicker(
+      context: context,
+      initialDate: _tanggalRencana ?? _tanggalSewa.add(const Duration(days: 3)),
+      firstDate: _tanggalSewa,
+      lastDate: DateTime(2100),
+    );
+    if (hasil != null) setState(() => _tanggalRencana = hasil);
   }
 
   Future<void> _simpan() async {
@@ -55,8 +72,14 @@ class _SewaFormScreenState extends State<SewaFormScreen> {
     final sewa = Sewa(
       asetId: widget.aset.id!,
       penyewa: _penyewa.text.trim(),
+      asal: _asal.text.trim().isEmpty ? '-' : _asal.text.trim(),
+      kontak: _kontak.text.trim().isEmpty ? '-' : _kontak.text.trim(),
       jumlah: int.parse(_jumlah.text.trim()),
-      tglSewa: DateFormat('yyyy-MM-dd').format(_tanggal),
+      tglSewa: DateFormat('yyyy-MM-dd').format(_tanggalSewa),
+      tglRencanaKembali: _tanggalRencana == null
+          ? null
+          : DateFormat('yyyy-MM-dd').format(_tanggalRencana!),
+      keperluan: _keperluan.text.trim().isEmpty ? '-' : _keperluan.text.trim(),
       status: 'Dipinjam',
     );
     await sewaProv.tambah(sewa);
@@ -98,6 +121,23 @@ class _SewaFormScreenState extends State<SewaFormScreen> {
             ),
             const SizedBox(height: 12),
             TextFormField(
+              controller: _asal,
+              decoration: const InputDecoration(
+                labelText: 'Asal Organisasi / Divisi',
+                prefixIcon: Icon(Icons.business_outlined),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _kontak,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'No. WA / HP',
+                prefixIcon: Icon(Icons.phone_outlined),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
               controller: _jumlah,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
@@ -118,14 +158,45 @@ class _SewaFormScreenState extends State<SewaFormScreen> {
             ),
             const SizedBox(height: 12),
             InkWell(
-              onTap: _pilihTanggal,
+              onTap: _pilihTanggalSewa,
               borderRadius: BorderRadius.circular(14),
               child: InputDecorator(
                 decoration: const InputDecoration(
                   labelText: 'Tanggal Sewa',
                   prefixIcon: Icon(Icons.calendar_today_outlined),
                 ),
-                child: Text(DateFormat('dd/MM/yyyy').format(_tanggal)),
+                child: Text(DateFormat('dd/MM/yyyy').format(_tanggalSewa)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            InkWell(
+              onTap: _pilihTanggalRencana,
+              borderRadius: BorderRadius.circular(14),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  labelText: 'Rencana Kembali (opsional)',
+                  prefixIcon: const Icon(Icons.event_available_outlined),
+                  suffixIcon: _tanggalRencana == null
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () =>
+                              setState(() => _tanggalRencana = null),
+                        ),
+                ),
+                child: Text(
+                  _tanggalRencana == null
+                      ? 'Belum ditentukan'
+                      : DateFormat('dd/MM/yyyy').format(_tanggalRencana!),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _keperluan,
+              decoration: const InputDecoration(
+                labelText: 'Keperluan / Acara (opsional)',
+                prefixIcon: Icon(Icons.event_note_outlined),
               ),
             ),
             const SizedBox(height: 24),
