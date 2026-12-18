@@ -16,12 +16,12 @@ Data inventaris organisasi masih dicatat manual di tabel dokumen per bulan (kolo
 
 ## Identitas
 
-Nama            : Claudya Ayu Lestari
-NIM             : 701240047  
-Kelas           : 5B Sistem Informasi  
-Mata Kuliah     : Pemrograman Mobile  
-Dosen Pengampu  :  Ahmad Nasukha, S.Hum., M.S.I
-Program Studi   : Sistem Informasi, UIN Sulthan Thaha Saifuddin Jambi
+**Nama:** Claudya Ayu Lestari
+**NIM:** 701240047  
+**Kelas:** 5B Sistem Informasi  
+**Mata Kuliah:** Pemrograman Mobile  
+**Dosen Pengampu:**  Ahmad Nasukha, S.Hum., M.S.I
+**Program Studi:** Sistem Informasi, UIN Sulthan Thaha Saifuddin Jambi
 
 ## Fitur
 
@@ -54,15 +54,15 @@ Program Studi   : Sistem Informasi, UIN Sulthan Thaha Saifuddin Jambi
 
 |Splash Screen|
 |---|
-| ![Splash Screen](screenshots/splash_screen.jpeg) | 
+| ![Splash Screen](screenshot/splash_screen.jpeg) | 
 
 | Beranda | Daftar Aset | Detail Aset |
 |---|---|---|
-| ![Beranda](screenshots/beranda.jpeg) | ![Daftar Aset](screenshots/daftar_aset.jpeg) | ![Detail Aset](screenshots/detail_aset.jpeg) |
+| ![Beranda](screenshot/beranda.jpeg) | ![Daftar Aset](screenshot/daftar_aset.jpeg) | ![Detail Aset](screenshot/detail_aset.jpeg) |
 
 | Form Sewa | Daftar Sewa | Profil |
 |---|---|---|
-| ![Form Sewa](screenshots/form_sewa.jpeg) | ![Daftar Sewa](screenshots/daftar_sewa.jpeg) | ![Profil](screenshots/profil.jpeg) |
+| ![Form Sewa](screenshot/form_sewa.jpeg) | ![Daftar Sewa](screenshot/daftar_sewa.jpeg) | ![Profil](screenshot/profil.jpeg) |
 
 ## Teknologi dan Paket
 
