@@ -62,7 +62,7 @@ Data inventaris organisasi masih dicatat manual di tabel dokumen per bulan (kolo
 
 | Form Sewa | Daftar Sewa | Profil |
 |---|---|---|
-| ![Form Sewa](screenshot/form_sewa.jpeg) | ![Daftar Sewa](screenshot/daftar_sewa.jpeg) | ![Profil](screenshot/profil.jpeg) |
+| ![Form Sewa](screenshot/from_sewa.jpeg) | ![Daftar Sewa](screenshot/daftar_sewa.jpeg) | ![Profil](screenshot/profil.jpeg) |
 
 ## Teknologi dan Paket
 
