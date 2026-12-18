@@ -52,13 +52,17 @@ Program Studi   : Sistem Informasi, UIN Sulthan Thaha Saifuddin Jambi
 
 ## Screenshot
 
+|Splash Screen|
+|---|
+| ![Splash Screen](screenshots/splash_screen.jpeg) | 
+
 | Beranda | Daftar Aset | Detail Aset |
 |---|---|---|
-| ![Beranda](docs/beranda.png) | ![Daftar Aset](docs/aset.png) | ![Detail](docs/detail.png) |
+| ![Beranda](screenshots/beranda.jpeg) | ![Daftar Aset](screenshots/daftar_aset.jpeg) | ![Detail Aset](screenshots/detail_aset.jpeg) |
 
 | Form Sewa | Daftar Sewa | Profil |
 |---|---|---|
-| ![Form Sewa](docs/form_sewa.png) | ![Daftar Sewa](docs/sewa.png) | ![Profil](docs/profil.png) |
+| ![Form Sewa](screenshots/form_sewa.jpeg) | ![Daftar Sewa](screenshots/daftar_sewa.jpeg) | ![Profil](screenshots/profil.jpeg) |
 
 ## Teknologi dan Paket
 
