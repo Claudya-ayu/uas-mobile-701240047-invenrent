@@ -152,7 +152,7 @@ Hasil: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Unduh APK dan Video
 
-APK Release: [InvenRent_701240047_v1.0.0.apk](https:github.com)
+APK Release: [InvenRent_701240047_v1.0.0.apk](https://github.com/Claudya-ayu/uas-mobile-701240047-invenrent/releases/tag/v1.0.0)
 Video penjelasan: [link video]
 
 ## Aset dan Sumber
