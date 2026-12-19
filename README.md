@@ -58,8 +58,7 @@ Data inventaris organisasi masih dicatat manual di tabel dokumen per bulan (kolo
 
 | Detail Aset| From Aset | From Sewa |
 |---|---|---|
-| ![Detail Aset](screenshot/detail_aset.jpeg) |
-| ![From aset](screenshot/from_aset.jpeg) | ![From Sewa](screenshot/from_sewa.jpeg) |
+| ![Detail Aset](screenshot/detail_aset.jpeg) | ![From aset](screenshot/from_aset.jpeg) | ![From Sewa](screenshot/from_sewa.jpeg) | !
 
 | Daftar Sewa | Dialog Hapus Aset | Dialog Pegembalian Barang|
 |---|---|---|
