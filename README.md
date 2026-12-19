@@ -52,17 +52,22 @@ Data inventaris organisasi masih dicatat manual di tabel dokumen per bulan (kolo
 
 ## Screenshot
 
-|Splash Screen|
+|Splash Screen| Beranda | Daftar Aset |
+|---|---|---|
+| ![Splash Screen](screenshot/splash_screen.jpeg) | ![Beranda](screenshot/beranda.jpeg) | ![Daftar Aset](screenshot/daftar_aset.jpeg) | !
+
+| Detail Aset| From Aset | From Sewa |
+|---|---|---|
+| ![Detail Aset](screenshot/detail_aset.jpeg) |
+| ![From aset](screenshot/from_aset.jpeg) | ![From Sewa](screenshot/from_sewa.jpeg) |
+
+| Daftar Sewa | Dialog Hapus Aset | Dialog Pegembalian Barang|
+|---|---|---|
+| ![Daftar Sewa](screenshot/from_sewa.jpeg) | ![Dialog Hapus Aset](screenshot/daftar_sewa.jpeg) | ![Dialog Pegembalian Barang](screenshot/pengembalian.jpeg) |
+
+| Profil | 
 |---|
-| ![Splash Screen](screenshot/splash_screen.jpeg) | 
-
-| Beranda | Daftar Aset | Detail Aset |
-|---|---|---|
-| ![Beranda](screenshot/beranda.jpeg) | ![Daftar Aset](screenshot/daftar_aset.jpeg) | ![Detail Aset](screenshot/detail_aset.jpeg) |
-
-| Form Sewa | Daftar Sewa | Profil |
-|---|---|---|
-| ![Form Sewa](screenshot/from_sewa.jpeg) | ![Daftar Sewa](screenshot/daftar_sewa.jpeg) | ![Profil](screenshot/profil.jpeg) |
+| ![Profil ](screenshot/profil.jpeg) |
 
 ## Teknologi dan Paket
 
@@ -148,7 +153,7 @@ Hasil: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Unduh APK dan Video
 
-APK Release: (https://github.com/Claudya-ayu/uas-mobile-701240047-invenrent/releases/tag/v1.0.0) 
+APK Release: InvenRent_701240047_v1.0.0.apk
 Video penjelasan: [link video]
 
 ## Aset dan Sumber
