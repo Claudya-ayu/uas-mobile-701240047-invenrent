@@ -158,7 +158,7 @@ Hasil: `build/app/outputs/flutter-apk/app-release.apk`.
 ## Aset dan Sumber
 
 - Paket dari pub.dev sebagaimana tabel di atas
-- Ikon aplikasi: Ikon aplikasi dibuat dengan bantuan AI (Claude), kemudian dipasang dengan flutter_launcher_icons
+- Ikon aplikasi: Ikon aplikasi dibuat dengan Canva, kemudian dipasang dengan flutter_launcher_icons
 - Alat bantu AI: Alat bantu AI (Claude) dipakai untuk membantu penulisan sebagian kode; rinciannya ada di lampiran laporan
 
 ## Keterbatasan
